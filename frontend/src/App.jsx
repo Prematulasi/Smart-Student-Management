@@ -25,6 +25,7 @@ import Login from "./Pages/Login";
 import Landing from "./Pages/Landing";
 import Register from "./Pages/Register";
 import CoursePlayer from "./Pages/CoursePlayer";
+import { getUser } from "./utils/storage";
 
 // Trainer Pages
 import TrainerDashboard from "./Pages/Trainer/TrainerDashboard";
@@ -46,24 +47,10 @@ function AppContent() {
     !!localStorage.getItem("token")
   );
 
-  const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem("user") || "{}")
-  );
+  const [user, setUser] = useState(getUser);
 
   useEffect(() => {
-    const storedUser = JSON.parse(
-      localStorage.getItem("user") || "{}"
-    );
-
-    setUser(storedUser);
-    setIsAuthenticated(
-      !!localStorage.getItem("token")
-    );
-  }, []);
-
-  useEffect(() => {
-    const sync = () =>
-      setUser(JSON.parse(localStorage.getItem("user") || "{}"));
+    const sync = () => setUser(getUser());
     window.addEventListener("user-updated", sync);
     return () => window.removeEventListener("user-updated", sync);
   }, []);

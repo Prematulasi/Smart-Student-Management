@@ -7,6 +7,7 @@ import {
   FaCircleCheck,
 } from "react-icons/fa6";
 import API from "../../Services/api";
+import { getUser } from "../../utils/storage";
 
 const emptyProfile = {
   name: "",
@@ -54,7 +55,7 @@ function TrainerProfile() {
       const { data } = await API.put("/auth/profile", trainer);
       setTrainer({ ...emptyProfile, ...data });
 
-      const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const currentUser = getUser();
       localStorage.setItem("user", JSON.stringify({ ...currentUser, ...data }));
       window.dispatchEvent(new Event("user-updated"));
       setSaved(true);
