@@ -7,7 +7,7 @@ const baseURL =
     : "https://smart-student-management-1-ezp9.onrender.com/api");
 
 const API = axios.create({
-  baseURL
+  baseURL: import.meta.env.VITE_API_URL
 });
 
 API.interceptors.request.use((config) => {
