@@ -1,176 +1,169 @@
 # 🎓 Smart Student Learning & Placement Management System
 
-A full-stack web application developed using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)** to provide a centralized platform for managing student learning, assessments, course progress, certificates, and placement activities.
+A full-stack web application developed using the **MERN Stack (MongoDB, Express.js, React.js, and Node.js)** to simplify student learning, academic progress tracking, assessments, and placement management through a centralized platform.
+
+The system provides separate interfaces for **Students** and **Trainers**, with features for course management, study materials, online assessments, performance tracking, certificates, and job opportunities.
 
 ---
 
 ## 📌 Project Overview
 
-The **Smart Student Learning & Placement Management System** is designed to simplify academic and placement management by connecting students and trainers on a single platform.
+The **Smart Student Learning & Placement Management System** connects students and trainers through a single platform.
 
-The application enables students to access learning resources, take assessments, track progress, download certificates, and explore job opportunities, while trainers can manage courses, upload study materials, create assessments, and monitor student performance.
+Students can explore courses, access learning materials, attend online assessments, monitor their learning progress, download eligible certificates, and explore placement opportunities.
 
----
-
-# ✨ Features
-
-## 👨‍🎓 Student Module
-
-* Secure Login & Registration
-* Student Dashboard
-* Browse Available Courses
-* Resume Learning
-* Course Progress Tracking
-* Access PDF Study Materials
-* Take Online MCQ Assessments
-* Automatic Score Calculation
-* Assessment Reports
-* Certificate Generation
-* Placement Opportunities
+Trainers can create and manage courses, upload study materials, prepare MCQ assessments, review student submissions, and monitor student performance.
 
 ---
 
-## 👨‍🏫 Trainer Module
+## ✨ Key Features
 
-* Secure Login
-* Trainer Dashboard
-* Create Courses
-* Upload Learning Materials
-* Upload PDF Notes
-* Create Dynamic MCQ Assessments
-* View Previously Created Assessments
-* Track Student Assessment Attempts
-* Monitor Student Performance
+### 👨‍🎓 Student Module
 
----
+- Secure student registration and login
+- Personalized student dashboard
+- Browse available courses
+- Resume learning from previous progress
+- Track course completion percentage
+- Access PDF study materials
+- Attend online MCQ assessments
+- View assessment scores and reports
+- Download eligible course completion certificates
+- Explore job and placement opportunities
 
-## 📊 Assessment Module
+### 👨‍🏫 Trainer Module
 
-* Multiple Choice Questions (MCQ)
-* Four Options Per Question
-* Automatic Evaluation
-* Instant Result Generation
-* Percentage Calculation
-* Assessment Reports
-* Attempt Tracking
+- Secure trainer login
+- Trainer dashboard
+- Create and manage courses
+- Upload learning materials and PDF notes
+- Create dynamic MCQ assessments
+- Manage previously created assessments
+- View student assessment attempts
+- Monitor student scores and performance
 
----
+### 📝 Assessment Module
 
-## 📈 Progress Tracking
+- Dynamic multiple-choice questions
+- Four options for each question
+- Automatic answer evaluation
+- Instant score calculation
+- Percentage calculation
+- Assessment result reports
+- Student attempt tracking
 
-* Course Completion Percentage
-* Resume Learning
-* Completed Courses
-* Learning Progress Monitoring
+### 📈 Progress Tracking
 
----
+- Monitor course completion percentage
+- Resume previously started courses
+- Identify completed courses
+- Track individual learning progress
 
-## 🏆 Certificate Module
+### 🏆 Certificate Module
 
-* Automatic Certificate Eligibility
-* Download Course Completion Certificate
+- Course completion eligibility verification
+- Automatic certificate generation
+- Download course completion certificates
 
----
+### 💼 Placement Module
 
-## 💼 Placement Module
-
-* Job Listings
-* Placement Dashboard
-* Career Opportunities
-
----
-
-# 🛠️ Tech Stack
-
-### Frontend
-
-* React.js
-* JavaScript (ES6+)
-* HTML5
-* CSS3
-* React Router DOM
-* Axios
-* React Icons
-
-### Backend
-
-* Node.js
-* Express.js
-
-### Database
-
-* MongoDB
-* Mongoose
-
-### Tools
-
-* Visual Studio Code
-* Git
-* GitHub
-* Postman
+- Browse available job listings
+- Explore career opportunities
+- Access placement-related information
 
 ---
 
+## 🛠️ Technology Stack
 
-# 📚 Modules Implemented
-
-### Authentication
-
-* Student Login
-* Trainer Login
-* JWT Authentication
-
-### Courses
-
-* Course Dashboard
-* Course Progress
-* Resume Learning
-* Study Materials
-
-### Assessments
-
-* Create Assessment
-* Dynamic Question Management
-* Student Assessment Portal
-* Score Calculation
-* Reports
-
-### Reports
-
-* Assessment Score
-* Percentage
-* Submission History
-
-### Certificates
-
-* Download Certificate
-* Course Completion Verification
-
-### Placements
-
-* Job Listings
-* Placement Dashboard
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript (ES6+), HTML5, CSS3 |
+| Routing | React Router DOM |
+| API Integration | Axios |
+| UI Icons | React Icons |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JSON Web Token (JWT) |
+| Development Tools | Visual Studio Code, Postman |
+| Version Control | Git, GitHub |
+| Deployment | Render |
 
 ---
 
-# 🚀 Installation
+## 📚 Modules Implemented
 
-## Clone Repository
+| Module | Functionalities |
+|---|---|
+| Authentication | Student and Trainer Login, Registration, JWT Authentication |
+| Courses | Course Creation, Course Dashboard, Study Materials |
+| Assessments | Assessment Creation, MCQ Management, Automatic Evaluation |
+| Results | Score Calculation, Percentage, Submission History |
+| Progress | Course Completion, Learning Progress Monitoring |
+| Certificates | Eligibility Verification, Certificate Download |
+| Placements | Job Listings, Placement Opportunities |
+
+---
+
+## 📁 Project Structure
+
+```text
+Smart-Student-Management/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── context/
+│   │   ├── services/
+│   │   └── assets/
+│   ├── package.json
+│   └── ...
+│
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   ├── middleware/
+│   ├── server.js
+│   ├── package.json
+│   └── .env
+│
+└── README.md
+```
+
+*Note: Folder names may vary depending on the final project structure.*
+
+---
+
+## 🚀 Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Prematulasi/Smart-Student-Management.git
 ```
 
----
+```bash
+cd Smart-Student-Management
+```
 
-## Backend Setup
+### 2. Backend Setup
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
+```
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
-Create a `.env` file:
+Create a `.env` file inside the backend directory:
 
 ```env
 PORT=5000
@@ -184,100 +177,101 @@ Start the backend server:
 npm start
 ```
 
-or
+Or, during development:
 
 ```bash
 nodemon server.js
 ```
 
----
+The backend server runs on:
 
-## Frontend Setup
+```text
+http://localhost:5000
+```
 
-During local development, the frontend uses `http://localhost:5000/api` by default. Set `VITE_API_BASE_URL` to override the API URL; production builds continue to use the hosted API URL unless overridden.
+### 3. Frontend Setup
+
+Open a new terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+For local development, create a `.env` file inside the frontend directory:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+Start the React development server:
+
+```bash
 npm run dev
 ```
 
----
+The frontend will be available at the local URL displayed in the terminal, usually:
 
-# 🌐 API Endpoints
-
-## Authentication
-
-```
-POST /api/auth/register
-POST /api/auth/login
-GET /api/auth/profile
-PUT /api/auth/profile
+```text
+http://localhost:5173
 ```
 
-## Courses
+## 🌐 Live Demo
 
-```
-GET /api/courses
-POST /api/courses
-```
+**Live Application:**  
+https://smart-student-learning-management-pa86.onrender.com
 
-## Assessments
+**Backend API:**  
+https://smart-student-learning-pgi9.onrender.com
 
-```
-GET /api/assessments/all
-POST /api/assessments/create
-PUT /api/assessments/attempt/:id
-```
-
-## Results
-
-```
-POST /api/results/save
-GET /api/results/all
-GET /api/results/my
-GET /api/progress/me
-PUT /api/progress/me
-GET /api/progress/trainer/all
-```
-
-Profile and progress endpoints require a bearer token. Student result history is available at `/api/results/my`; trainers can view all submissions and course progress.
-
-## Jobs
-
-```
-GET /api/jobs
-POST /api/jobs
-```
-
-# 🎯 Future Enhancements
-
-* Video Progress Tracking
-* Live Classes
-* Email Integration
-* Leaderboard
-* Attendance Management
-* Analytics Dashboard
-* Interview Scheduling
-* AI-based Learning Recommendations
-* Student Performance Analytics
+Visit the live application to explore the student and trainer modules.
 
 ---
 
-# 💡 Learning Outcomes
+## 🎯 Future Enhancements
 
-Through this project, I gained practical experience in:
+- Video-based learning progress tracking
+- Live online classes
+- Email notifications and integration
+- Student performance analytics
+- Leaderboard and ranking system
+- Attendance management
+- Interview scheduling
+- AI-based personalized learning recommendations
 
-* MERN Stack Development
-* REST API Development
-* MongoDB Database Design
-* Authentication & Authorization
-* CRUD Operations
-* React Hooks
-* State Management
-* Frontend–Backend Integration
-* Responsive UI Design
-* Assessment & Result Management
-* Git & GitHub Version Control
+---
 
+## 💡 Learning Outcomes
 
+Through this project, I gained practical knowledge of:
+
+- MERN Stack Application Development
+- Frontend and Backend Integration
+- REST API Development
+- MongoDB Database Management
+- JWT Authentication and Authorization
+- CRUD Operations
+- React Hooks and State Management
+- React Router Navigation
+- Assessment and Result Management
+- Git and GitHub Version Control
+- Responsive Web Application Development
+
+---
+
+## 👩‍💻 Developed By
+
+**Dadi Prema Tulasi**
+
+GitHub: https://github.com/Prematulasi
+
+LinkedIn: https://linkedin.com/in/dadi-prema-tulasi
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star!
