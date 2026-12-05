@@ -1,388 +1,167 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../Services/api";
 
 function Assessments() {
+  const [assessments, setAssessments] = useState([]);
+  const [selectedAssessment, setSelectedAssessment] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [score, setScore] = useState(null);
+  const [completedAssessments, setCompletedAssessments] = useState([]);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-const [assessments,
-setAssessments] =
-useState([]);
+  useEffect(() => {
+    Promise.all([API.get("/assessments/all"), API.get("/results/my")])
+      .then(([assessmentsResponse, resultsResponse]) => {
+        setAssessments(assessmentsResponse.data);
+        setCompletedAssessments(
+          resultsResponse.data.map((result) => String(result.assessmentId))
+        );
+      })
+      .catch((requestError) => {
+        setError(
+          requestError.response?.data?.message ||
+            "Unable to load assessments. Please try again."
+        );
+      });
+  }, []);
 
-const [selectedAssessment,
-setSelectedAssessment] =
-useState(null);
+  const handleAnswerChange = (questionIndex, option) => {
+    setAnswers((current) => ({ ...current, [questionIndex]: option }));
+  };
 
-const [answers,
-setAnswers] =
-useState({});
+  const handleSubmit = async () => {
+    if (!selectedAssessment || submitting) return;
 
-const [submitted,
-setSubmitted] =
-useState(false);
-
-const [score,
-setScore] =
-useState(null);
-
-const [completedAssessments,
-setCompletedAssessments] =
-useState([]);
-
-useEffect(() => {
-
-
-fetchAssessments();
-
-
-}, []);
-
-const fetchAssessments =
-async () => {
-
-try {
-
-  const res =
-  await axios.get(
-    "https://smart-student-management-1-ezp9.onrender.com/api/assessments/all"
-  );
-
-  setAssessments(
-    res.data
-  );
-
-} catch (error) {
-
-  console.log(error);
-
-}
-
-
-};
-
-const handleAnswerChange =
-(questionIndex, option) => {
-
-setAnswers({
-  ...answers,
-  [questionIndex]:
-  option,
-});
-
-};
-
-const handleSubmit = async () => {
-
-  let totalScore = 0;
-
-  selectedAssessment.questions.forEach(
-    (question, index) => {
-
-      if (
-        answers[index] ===
-        question.correctAnswer
-      ) {
-        totalScore++;
-      }
-
-    }
-  );
-
-  const percentage =
-    (
-      totalScore /
-      selectedAssessment.questions.length
-    ) * 100;
-
-  try {
-
-    await axios.post(
-      "https://smart-student-management-1-ezp9.onrender.com/api/results/save",
-      {
-        studentName: "Student",
-        assessmentId:
-          selectedAssessment._id,
-        assessmentTitle:
-          selectedAssessment.title,
-        totalQuestions:
-          selectedAssessment.questions.length,
-        score: totalScore,
-        percentage:
-          percentage.toFixed(2),
-      }
+    const totalQuestions = selectedAssessment.questions.length;
+    const totalScore = selectedAssessment.questions.reduce(
+      (total, question, index) =>
+        total + (answers[index] === question.correctAnswer ? 1 : 0),
+      0
     );
 
-  } catch (error) {
+    setSubmitting(true);
+    setError("");
 
-    console.log(error);
+    try {
+      await API.post("/results/save", {
+        assessmentId: selectedAssessment._id,
+        assessmentTitle: selectedAssessment.title,
+        course: selectedAssessment.course,
+        totalQuestions,
+        score: totalScore,
+      });
 
-  }
- setCompletedAssessments([
-  ...completedAssessments,
-  selectedAssessment._id,
-]);
-  setScore(totalScore);
-  setSubmitted(true);
+      setCompletedAssessments((current) => [
+        ...new Set([...current, String(selectedAssessment._id)]),
+      ]);
+      setScore(totalScore);
+      setSubmitted(true);
 
-
-
-  // Assessment attempt count update
-  await axios.put(
-    `https://smart-student-management-1-ezp9.onrender.com/api/assessments/attempt/${selectedAssessment._id}`
-  );
-
-  setScore(totalScore);
-
-alert(
-`Assessment Submitted Successfully!\nScore: ${totalScore}/${selectedAssessment.questions.length}`
-);
-
-setSubmitted(true);
-};
-
-return (
-
-
-<div className="student-assessment-page">
-
-  <h1>
-    Student Assessments
-  </h1>
-  <br />
-  {!selectedAssessment && (
-
-    <div className="assessment-grid">
-
-      {assessments.map(
-        (
-          assessment
-        ) => (
-
-        <div
-          key={
-            assessment._id
-          }
-          className="assessment-card"
-        >
-
-          <h3>
-            {
-              assessment.title
-            }
-          </h3>
-
-          <p>
-            Course:
-            {
-              assessment.course
-            }
-          </p>
-         <p>
-        Total Marks :
-         {
-             assessment.questions.length
-         }
-        </p>
-          <p>
-            Questions:
-            {
-              assessment.questions.length
-            }
-          </p>
-
-         {completedAssessments.includes(
-  assessment._id
-) ? (
-
-  <button
-    className="submitted-btn"
-    disabled
-  >
-    Submitted
-  </button>
-
-) : (
-
-  <button
-    className="start-btn"
-    onClick={() => {
-
-      setSelectedAssessment(
-        assessment
+      try {
+        await API.put(`/assessments/attempt/${selectedAssessment._id}`);
+      } catch {
+        setError("Your result was saved, but the assessment attempt count did not update.");
+      }
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          "Unable to save your result. Check your connection and try again."
       );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-      setSubmitted(
-        false
-      );
+  return (
+    <div className="student-assessment-page">
+      <h1>Student Assessments</h1>
+      <br />
+      {error && <p className="lms-form-error" role="alert">{error}</p>}
 
-      setAnswers(
-        {}
-      );
-
-    }}
-  >
-    Start Assessment
-  </button>
-
-)}
-
+      {!selectedAssessment && (
+        <div className="assessment-grid">
+          {assessments.map((assessment) => (
+            <div key={assessment._id} className="assessment-card">
+              <h3>{assessment.title}</h3>
+              <p>Course: {assessment.course}</p>
+              <p>Total Marks: {assessment.questions.length}</p>
+              <p>Questions: {assessment.questions.length}</p>
+              {completedAssessments.includes(String(assessment._id)) ? (
+                <button className="submitted-btn" disabled>Submitted</button>
+              ) : (
+                <button
+                  className="start-btn"
+                  onClick={() => {
+                    setSelectedAssessment(assessment);
+                    setSubmitted(false);
+                    setAnswers({});
+                    setError("");
+                  }}
+                >
+                  Start Assessment
+                </button>
+              )}
+            </div>
+          ))}
+          {!assessments.length && !error && <p>No assessments available.</p>}
         </div>
+      )}
 
-      ))}
+      {selectedAssessment && !submitted && (
+        <div className="assessment-container">
+          <h2>{selectedAssessment.title}</h2>
+          <h4>{selectedAssessment.course}</h4>
+          <h4>Total Marks: {selectedAssessment.questions.length}</h4>
 
-    </div>
-
-  )}
-
-  {selectedAssessment &&
-    !submitted && (
-
-    <div className="assessment-container">
-
-      <h2>
-        {
-          selectedAssessment.title
-        }
-      </h2>
-      
-   
-      <h4>
-        {
-          selectedAssessment.course
-        }
-      </h4>
-       <h4>
-          Total Marks :
-          {
-            selectedAssessment
-              .questions.length
-          }
-        </h4>
-
-      {selectedAssessment.questions.map(
-        (
-          question,
-          qIndex
-        ) => (
-
-        <div
-          key={qIndex}
-          className="question-card"
-        >
-
-          <h3>
-            Q{qIndex + 1}.
-            {
-              question.question
-            }
-          </h3>
-
-          {question.options.map(
-            (
-              option,
-              oIndex
-            ) => (
-
-            <label
-              key={oIndex}
-              className="option"
-            >
-
-              <input
-                type="radio"
-                name={`question-${qIndex}`}
-                value={option}
-                onChange={() =>
-                  handleAnswerChange(
-                    qIndex,
-                    option
-                  )
-                }
-              />
-
-              {option}
-
-            </label>
-
+          {selectedAssessment.questions.map((question, questionIndex) => (
+            <div key={question._id || questionIndex} className="question-card">
+              <h3>Q{questionIndex + 1}. {question.question}</h3>
+              {question.options.map((option, optionIndex) => (
+                <label key={optionIndex} className="option">
+                  <input
+                    type="radio"
+                    name={`question-${questionIndex}`}
+                    value={option}
+                    checked={answers[questionIndex] === option}
+                    onChange={() => handleAnswerChange(questionIndex, option)}
+                  />
+                  {option}
+                </label>
+              ))}
+            </div>
           ))}
 
+          <button className="submit-btn" onClick={handleSubmit} disabled={submitting}>
+            {submitting ? "Saving result..." : "Submit Assessment"}
+          </button>
         </div>
+      )}
 
-      ))}
-
-      <button
-        className="submit-btn"
-        onClick={
-          handleSubmit
-        }
-      >
-        Submit Assessment
-      </button>
-
+      {submitted && (
+        <div className="result-card">
+          <h2>Assessment Result</h2>
+          <p>Marks Obtained: {score}/{selectedAssessment.questions.length}</p>
+          <p>
+            Percentage: {((score / selectedAssessment.questions.length) * 100).toFixed(2)}%
+          </p>
+          <button
+            className="back-btn"
+            onClick={() => {
+              setSelectedAssessment(null);
+              setSubmitted(false);
+              setAnswers({});
+              setScore(null);
+              setError("");
+            }}
+          >
+            Back
+          </button>
+        </div>
+      )}
     </div>
-
-  )}
-
- {submitted && (
-
-<div className="result-card">
-
-  <h2>
-    Assessment Result
-  </h2>
-
-  <p>
-    Marks Obtained:
-    {score}/
-    {
-      selectedAssessment
-      ?.questions.length
-    }
-  </p>
-
-  <p>
-    Percentage:
-    {(
-      (
-        score /
-        selectedAssessment
-          ?.questions.length
-      ) * 100
-    ).toFixed(2)}
-    %
-  </p>
-
-  <button
-    className="back-btn"
-    onClick={() => {
-
-      setSelectedAssessment(
-        null
-      );
-
-      setSubmitted(
-        false
-      );
-
-      setAnswers(
-        {}
-      );
-
-      setScore(
-        null
-      );
-
-    }}
-  >
-    Back
-  </button>
-
-</div>
-
-)}
-</div>
-
-
-);
-
+  );
 }
 
 export default Assessments;

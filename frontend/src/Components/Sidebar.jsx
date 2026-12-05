@@ -24,7 +24,7 @@ function Sidebar({ onLogout }) {
 
       <div className="profile">
         <img
-          src={profile.avatar || "https://i.pravatar.cc/150"}
+          src={profile.avatar || "https://via.placeholder.com/150"}
           alt="profile"
         />
         <h3>{profile.fullName}</h3>

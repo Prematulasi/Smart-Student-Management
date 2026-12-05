@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import API from "../../Services/api";
 
 function TrainerAssessments() {
 
@@ -37,15 +37,12 @@ useEffect(() => {
 fetchAssessments();
 }, []);
 
-const fetchAssessments =
-async () => {
+async function fetchAssessments() {
 
   try {
 
     const res =
-      await axios.get(
-        "https://smart-student-management-1-ezp9.onrender.com/api/assessments/all"
-      );
+      await API.get("/assessments/all");
 
     setAssessments(
       res.data
@@ -57,7 +54,7 @@ async () => {
 
   }
 
-};
+}
 
 
 const handleBasicChange =
@@ -170,10 +167,7 @@ async (e) => {
 
   try {
 
-    await axios.post(
-      "https://smart-student-management-1-ezp9.onrender.com/api/assessments/create",
-      assessmentData
-    );
+    await API.post("/assessments/create", assessmentData);
 
     alert(
       "Assessment Saved Successfully"

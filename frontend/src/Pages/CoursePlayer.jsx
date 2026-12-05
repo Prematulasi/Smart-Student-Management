@@ -4,6 +4,7 @@ import { FaCertificate, FaCheckCircle, FaArrowLeft } from "react-icons/fa";
 import { getCourse } from "../data/courses";
 import { getProfile, getProgress, saveProgress } from "../utils/storage";
 import { downloadCertificate } from "../utils/certificate";
+import API from "../Services/api";
 
 let ytPromise;
 function loadYouTubeApi() {
@@ -29,6 +30,32 @@ function CoursePlayer() {
 
   const holderRef = useRef(null);
   const [progress, setProgress] = useState(() => (course ? getProgress(course.id) : {}));
+  const lastSyncedPercent = useRef(-1);
+  const [syncError, setSyncError] = useState("");
+  const [syncAttempt, setSyncAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!course || progress.percent == null) return;
+
+    const percent = Math.round(progress.percent);
+    if (percent <= lastSyncedPercent.current) return;
+
+    lastSyncedPercent.current = percent;
+    API.put("/progress/me", {
+      courseId: course.id,
+      courseTitle: course.title,
+      trainerName: course.trainer,
+      percent,
+      completedAt: progress.completedAt,
+    })
+      .then(() => setSyncError(""))
+      .catch(() => {
+        if (lastSyncedPercent.current === percent) {
+          lastSyncedPercent.current = percent - 1;
+        }
+        setSyncError("Progress could not be synced. Check your connection and retry.");
+      });
+  }, [course, progress.percent, progress.completedAt, syncAttempt]);
 
   // Track how much of the video the student has watched
   useEffect(() => {
@@ -133,6 +160,20 @@ function CoursePlayer() {
         <div className="lms-video" ref={holderRef} />
 
         <aside className="lms-side-card">
+          {syncError && (
+            <p className="lms-error">
+              {syncError}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  lastSyncedPercent.current = Math.round(progress.percent || 0) - 1;
+                  setSyncAttempt((attempt) => attempt + 1);
+                }}
+              >
+                Retry
+              </button>
+            </p>
+          )}
           <h3>Your progress</h3>
           <div className="lms-progress-top">
             <span>{completed ? "Course completed" : "Keep watching"}</span>

@@ -194,6 +194,8 @@ nodemon server.js
 
 ## Frontend Setup
 
+During local development, the frontend uses `http://localhost:5000/api` by default. Set `VITE_API_BASE_URL` to override the API URL; production builds continue to use the hosted API URL unless overridden.
+
 ```bash
 cd frontend
 npm install
@@ -209,6 +211,8 @@ npm run dev
 ```
 POST /api/auth/register
 POST /api/auth/login
+GET /api/auth/profile
+PUT /api/auth/profile
 ```
 
 ## Courses
@@ -231,7 +235,13 @@ PUT /api/assessments/attempt/:id
 ```
 POST /api/results/save
 GET /api/results/all
+GET /api/results/my
+GET /api/progress/me
+PUT /api/progress/me
+GET /api/progress/trainer/all
 ```
+
+Profile and progress endpoints require a bearer token. Student result history is available at `/api/results/my`; trainers can view all submissions and course progress.
 
 ## Jobs
 

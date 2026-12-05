@@ -1,178 +1,175 @@
+import { useEffect, useMemo, useState } from "react";
 import "./Dashboard.css";
-import { getProfile } from "../utils/storage";
+import API from "../Services/api";
+import { COURSES } from "../data/courses";
+import { getAllProgress, getProfile, mergeServerProgress } from "../utils/storage";
 import {
   FaBookOpen,
   FaTasks,
-  FaBriefcase,
   FaChartLine,
-  FaArrowUp,
+  FaCheckCircle,
 } from "react-icons/fa";
 
 function Dashboard() {
+  const [progress, setProgress] = useState(getAllProgress);
+  const [results, setResults] = useState([]);
+  const [loadError, setLoadError] = useState("");
   const firstName = getProfile().fullName.split(" ")[0];
+
+  useEffect(() => {
+    const localRecords = Object.entries(getAllProgress()).filter(
+      ([, item]) => item.percent > 0
+    );
+    const syncLocalProgress = Promise.allSettled(
+      localRecords.map(([courseId, item]) => {
+        const course = COURSES.find((entry) => String(entry.id) === courseId);
+        if (!course) return Promise.resolve();
+        return API.put("/progress/me", {
+          courseId,
+          courseTitle: course.title,
+          trainerName: course.trainer,
+          percent: item.percent,
+          completedAt: item.completedAt,
+        });
+      })
+    );
+
+    syncLocalProgress
+      .then((outcomes) => {
+        if (outcomes.some((outcome) => outcome.status === "rejected")) {
+          setLoadError("Some saved course progress could not be synced.");
+        }
+        return API.get("/progress/me");
+      })
+      .then(({ data }) => setProgress(mergeServerProgress(data)))
+      .catch(() => setLoadError("Unable to sync course progress with the server."));
+
+    API.get("/results/my")
+      .then(({ data }) => setResults(data))
+      .catch(() => setLoadError("Unable to load assessment results from the server."));
+  }, []);
+
+  const courses = useMemo(
+    () =>
+      COURSES.map((course) => ({
+        ...course,
+        percent: progress[course.id]?.percent || 0,
+        completedAt: progress[course.id]?.completedAt || null,
+      })),
+    [progress]
+  );
+  const completedCourses = courses.filter((course) => course.percent >= 100).length;
+  const averageScore = results.length
+    ? Math.round(results.reduce((sum, result) => sum + Number(result.percentage || 0), 0) / results.length)
+    : 0;
+
+  const activities = [
+    ...courses
+      .filter((course) => course.percent > 0)
+      .map((course) => ({
+        label: course.percent >= 100 ? `${course.title} completed` : `${course.title} in progress`,
+        detail: `${course.percent}%`,
+        date: course.completedAt || null,
+      })),
+    ...results.map((result) => ({
+      label: `${result.assessmentTitle} completed`,
+      detail: `${result.score}/${result.totalQuestions} marks`,
+      date: result.submittedAt,
+    })),
+  ]
+    .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+    .slice(0, 6);
+
   return (
     <div className="dashboard">
-
-      {/* Header */}
-
       <div className="dashboard-header">
         <div>
           <h1>Welcome Back, {firstName} 👋</h1>
           <br />
-          <p>Track your learning progress and placement journey.</p>
+          <p>Track your learning progress and assessment results.</p>
         </div>
-
-        <button className="resume-btn">
-          Update Resume
-        </button>
       </div>
 
-      {/* Statistics Cards */}
+      {loadError && <p className="dashboard-data-error">{loadError}</p>}
 
       <div className="stats-grid">
-
         <div className="stat-card">
-          <div className="icon course">
-            <FaBookOpen />
-          </div>
-
-          <div>
-            <h2>12</h2>
-            <p>Courses Enrolled</p>
-          </div>
+          <div className="icon course"><FaBookOpen /></div>
+          <div><h2>{courses.length}</h2><p>Available Courses</p></div>
         </div>
-
         <div className="stat-card">
-          <div className="icon assignment">
-            <FaTasks />
-          </div>
-
-          <div>
-            <h2>8</h2>
-            <p>Assignments</p>
-          </div>
+          <div className="icon assignment"><FaTasks /></div>
+          <div><h2>{results.length}</h2><p>Assessments Completed</p></div>
         </div>
-
         <div className="stat-card">
-          <div className="icon jobs">
-            <FaBriefcase />
-          </div>
-
-          <div>
-            <h2>25</h2>
-            <p>Available Jobs</p>
-          </div>
+          <div className="icon jobs"><FaCheckCircle /></div>
+          <div><h2>{completedCourses}</h2><p>Courses Completed</p></div>
         </div>
-
         <div className="stat-card">
-          <div className="icon placement">
-            <FaChartLine />
-          </div>
-
-          <div>
-            <h2>82%</h2>
-            <p>Placement Score</p>
-          </div>
+          <div className="icon placement"><FaChartLine /></div>
+          <div><h2>{averageScore}%</h2><p>Average Assessment Score</p></div>
         </div>
-
       </div>
-
-      {/* Main Section */}
 
       <div className="dashboard-content">
-
-        {/* Progress Section */}
-
         <div className="progress-card">
-
           <h2>Course Progress</h2>
-
-          <div className="progress-item">
-            <span>MERN Stack</span>
-            <span>75%</span>
-          </div>
-
-          <div className="progress-bar">
-            <div style={{ width: "75%" }}></div>
-          </div>
-
-          <div className="progress-item">
-            <span>Java Full Stack</span>
-            <span>90%</span>
-          </div>
-
-          <div className="progress-bar">
-            <div style={{ width: "90%" }}></div>
-          </div>
-
-          <div className="progress-item">
-            <span>Data Structures</span>
-            <span>65%</span>
-          </div>
-
-          <div className="progress-bar">
-            <div style={{ width: "65%" }}></div>
-          </div>
-
+          {courses.map((course) => (
+            <div key={course.id}>
+              <div className="progress-item">
+                <span>{course.title}</span>
+                <span>{course.percent}%</span>
+              </div>
+              <div className="progress-bar">
+                <div style={{ width: `${course.percent}%` }} />
+              </div>
+            </div>
+          ))}
         </div>
-
-        {/* Placement Readiness */}
 
         <div className="placement-card">
-
-          <h2>Placement Readiness</h2>
-
-          <div className="circle">
-            <h1>82%</h1>
-          </div>
-
-          <p>Excellent Progress</p>
-
+          <h2>Latest Assessment</h2>
+          {results[0] ? (
+            <>
+              <div className="circle">
+                <h1>{Math.round(Number(results[0].percentage))}%</h1>
+              </div>
+              <p>{results[0].assessmentTitle}</p>
+            </>
+          ) : (
+            <p className="dashboard-empty">Complete an assessment to see your score.</p>
+          )}
         </div>
-
       </div>
 
-      {/* Bottom Section */}
-
       <div className="bottom-grid">
-
         <div className="activity-card">
-
-          <h2>Recent Activities</h2>
-
-          <ul>
-            <li>✅ Assignment Submitted</li>
-            <li>✅ Applied for Infosys</li>
-            <li>✅ Quiz Completed</li>
-            <li>✅ Resume Updated</li>
-            <li>✅ Java Course Completed</li>
-          </ul>
-
+          <h2>Recent Learning Activity</h2>
+          {activities.length ? (
+            <ul>
+              {activities.map((activity, index) => (
+                <li key={`${activity.label}-${index}`}>
+                  <span>{activity.label}</span>
+                  <strong>{activity.detail}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dashboard-empty">Start a course or assessment to see your activity here.</p>
+          )}
         </div>
 
         <div className="job-card">
-
-          <h2>Latest Opportunities</h2>
-
-          <div className="job">
-            <h4>Software Engineer</h4>
-            <p>Infosys • Hyderabad</p>
-          </div>
-
-          <div className="job">
-            <h4>MERN Developer</h4>
-            <p>Accenture • Bangalore</p>
-          </div>
-
-          <div className="job">
-            <h4>Frontend Developer</h4>
-            <p>TCS • Chennai</p>
-          </div>
-
+          <h2>Assessment Results</h2>
+          {results.slice(0, 4).map((result) => (
+            <div className="job" key={result._id}>
+              <h4>{result.assessmentTitle}</h4>
+              <p>{result.score}/{result.totalQuestions} marks · {result.percentage}%</p>
+            </div>
+          ))}
+          {!results.length && <p className="dashboard-empty">No assessment results yet.</p>}
         </div>
-
       </div>
-
     </div>
   );
 }

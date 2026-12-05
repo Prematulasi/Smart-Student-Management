@@ -59,6 +59,24 @@ export const getAllProgress = () => {
 export const getProgress = (courseId) =>
   getAllProgress()[courseId] || { percent: 0, position: 0, completedAt: null };
 
+export const mergeServerProgress = (records) => {
+  const all = getAllProgress();
+
+  records.forEach((record) => {
+    const courseId = record.courseId;
+    const existing = all[courseId] || { percent: 0, position: 0, completedAt: null };
+    const percent = Math.max(existing.percent || 0, record.percent || 0);
+    all[courseId] = {
+      ...existing,
+      percent,
+      completedAt: record.completedAt || existing.completedAt || null,
+    };
+  });
+
+  localStorage.setItem(progressKey(), JSON.stringify(all));
+  return all;
+};
+
 // Progress never goes backwards. Reaching 100% stores the completion date.
 export const saveProgress = (courseId, { percent, position }) => {
   const all = getAllProgress();

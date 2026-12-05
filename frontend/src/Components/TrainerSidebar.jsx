@@ -1,11 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import {
+  FaUserCircle,
   FaTachometerAlt,
   FaUsers,
   FaBook,
   FaClipboardList,
   FaChartBar,
-  FaUserCircle,
   FaSignOutAlt,
 } from "react-icons/fa"; 
 import './TrainerSidebar.css';
@@ -14,6 +14,7 @@ function TrainerSidebar() {
   const location = useLocation();
 
   const menuItems = [
+    
     {
       name: "Dashboard",
       path: "/trainer/dashboard",
@@ -40,10 +41,10 @@ function TrainerSidebar() {
       icon: <FaChartBar />,
     },
     {
-        name:"Profile",
-        path:"/trainer/profile",
-        icon: <FaUserCircle />
-    }
+      name: "Trainer Profile",
+      path: "/trainer/profile",
+      icon: <FaUserCircle />,
+    },
   ];
 
   const handleLogout = () => {
@@ -59,7 +60,7 @@ function TrainerSidebar() {
         <h2>Trainer Panel</h2>
       </div>
 
-      <ul>
+      <ul className="trainer-nav-list">
 
         {menuItems.map((item) => (
           <li

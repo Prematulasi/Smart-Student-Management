@@ -28,6 +28,12 @@ const userSchema =
         ],
         default: "Student",
       },
+      phone: String,
+      college: String,
+      bio: String,
+      specialization: String,
+      experience: String,
+      qualification: String,
     },
     {
       timestamps: true,

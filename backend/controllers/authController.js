@@ -2,11 +2,22 @@ const User = require("../models/user");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const publicUser = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  phone: user.phone || "",
+  college: user.college || "",
+  bio: user.bio || "",
+  specialization: user.specialization || "",
+  experience: user.experience || "",
+  qualification: user.qualification || "",
+  createdAt: user.createdAt,
+});
+
 // REGISTER
 const register = async (req, res) => {
-  console.log("Register Request Received");
-  console.log(req.body);
-
   try {
     const { name, email, password, role } = req.body;
 
@@ -30,7 +41,7 @@ const register = async (req, res) => {
     res.status(201).json({
       success: true,
       message: "User Registered Successfully",
-      user,
+      user: publicUser(user),
     });
   } catch (error) {
     console.log(error);
@@ -46,11 +57,7 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log("Login Email:", email);
-
     const user = await User.findOne({ email });
-
-    console.log("User Found:", user);
 
     if (!user) {
       return res.status(404).json({
@@ -62,8 +69,6 @@ const login = async (req, res) => {
       password,
       user.password
     );
-
-    console.log("Password Match:", match);
 
     if (!match) {
       return res.status(400).json({
@@ -85,7 +90,7 @@ const login = async (req, res) => {
     res.status(200).json({
       success: true,
       token,
-      user,
+      user: publicUser(user),
     });
   } catch (error) {
     console.log(error);
@@ -96,7 +101,56 @@ const login = async (req, res) => {
   }
 };
 
+const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(publicUser(user));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const updateProfile = async (req, res) => {
+  try {
+    const allowedFields = [
+      "name",
+      "phone",
+      "college",
+      "bio",
+      "specialization",
+      "experience",
+      "qualification",
+    ];
+    const updates = {};
+
+    for (const field of allowedFields) {
+      if (typeof req.body[field] === "string") {
+        updates[field] = req.body[field].trim();
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(req.userId, updates, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(publicUser(user));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   register,
   login,
+  getProfile,
+  updateProfile,
 };
