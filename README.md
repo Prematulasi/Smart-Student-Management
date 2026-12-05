@@ -270,7 +270,7 @@ Through this project, I gained practical knowledge of:
 
 GitHub: https://github.com/Prematulasi
 
-LinkedIn: https://linkedin.com/in/dadi-prema-tulasi
+LinkedIn: https://www.linkedin.com/in/prema-tulasi-dadi-b3b01b34b
 
 ---
 
