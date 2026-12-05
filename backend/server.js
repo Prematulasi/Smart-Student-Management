@@ -9,12 +9,7 @@ const progressRoutes = require("./routes/progressRoutes");
 
 const app = express();
 
-app.use(cors({
-  origin: [
-    "https://smart-student-learning-management-pa86.onrender.com"
-  ],
-  credentials: true
-}));
+app.use(cors());
 app.use(express.json());
 app.get("/", (req, res) => {
   res.send("Smart Student Management Backend is Running!");
